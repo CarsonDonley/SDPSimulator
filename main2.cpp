@@ -1,4 +1,3 @@
-#include "gameplay.h"
 #include "FEHLCD.h"
 
 //Main Menu Function Prototypes
