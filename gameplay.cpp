@@ -26,7 +26,7 @@ void mainmenu()
 {
     LCD.WriteRC("Main Menu", 1.5, 8.5);
 
-    FEHIcon::Icon [1];
+    FEHIcon::Icon buttons[1];
 }
 
 // controls gameplay and calls other gameplay functions when needed
