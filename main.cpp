@@ -7,7 +7,7 @@ void mainmenu();
 void statistics();
 void instructions();
 void credits();
-void returnTomainmenu();
+void returnToMainmenu();
 
 int main()
 {
