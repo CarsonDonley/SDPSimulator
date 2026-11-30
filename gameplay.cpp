@@ -47,7 +47,7 @@ void initialize_game()
     player_x = 160;
 
 }
-
+// responsible for player movement (left to right)
 void player_move(int direction)
 {
     player_x += direction * player_speed;
@@ -62,4 +62,15 @@ void player_move(int direction)
     {
         player_x = 309;
     }
+}
+//draws game
+
+void draw_game()
+{
+    LCD.Clear();
+
+    LCD.SetFontColor(BLUE);
+    LCD.FillRectangle(player_x - 10, player_y - 10, 20, 20);
+
+    LCD.Update();
 }
