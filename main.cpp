@@ -23,8 +23,8 @@ int main()
 // Display main menu and handle button selections
 void mainmenu()
 {
-    LCD.Clear();
-    LCD.SetFontColor(WHITE);
+    LCD.Clear(); // Clear the screen
+    LCD.SetFontColor(WHITE); // Set font color to white
 
     // Display title
     LCD.SetFontScale(1.25);
@@ -48,7 +48,7 @@ void mainmenu()
         buttons[i].Draw();
     }
 
-    LCD.Update();
+    LCD.Update(); // Update the screen to show the buttons
 
     float x, y;
 
@@ -57,7 +57,7 @@ void mainmenu()
     {
         if (LCD.Touch(&x, &y))
         {
-            // Play Game button
+            // Testing if Play Game button was pressed
             if (buttons[0].Pressed(x, y, 0))
             {
                 buttons[0].WhilePressed(x, y);
@@ -65,7 +65,7 @@ void mainmenu()
                 return;
             }
 
-            // Statistics button
+            // Testing if Statistics button was pressed
             else if (buttons[1].Pressed(x, y, 0))
             {
                 buttons[1].WhilePressed(x, y);
@@ -73,7 +73,7 @@ void mainmenu()
                 return;
             }
 
-            // Instructions button
+            // Testing if Instructions button was pressed
             else if (buttons[2].Pressed(x, y, 0))
             {
                 buttons[2].WhilePressed(x, y);
@@ -81,7 +81,7 @@ void mainmenu()
                 return;
             }
 
-            // Credits button
+            // Testing if Credits button was pressed
             else if (buttons[3].Pressed(x, y, 0))
             {
                 buttons[3].WhilePressed(x, y);
@@ -90,7 +90,7 @@ void mainmenu()
             }
         }
 
-        LCD.Update();
+        LCD.Update(); // Update the screen to check for touch input
         Sleep(0.02);
     }
 }
@@ -98,29 +98,30 @@ void mainmenu()
 // Display game statistics
 void statistics()
 {
-    LCD.Clear();
-    LCD.SetFontColor(WHITE);
+    LCD.Clear(); // Clear the screen
+    LCD.SetFontColor(WHITE); // Set font color to white
 
-    LCD.SetFontScale(1.25);
-    LCD.WriteAt("Statistics", 100, 15);
+    LCD.SetFontScale(1.25); // Set font scale for the title
+    LCD.WriteAt("Statistics", 100, 15); //  Display the title
 
-    LCD.SetFontScale(1.0);
-    LCD.WriteAt("High Score: 0", 20, 70);
-    LCD.WriteAt("Total Kills: 0", 20, 100);
-    LCD.WriteAt("Highest Level: 1", 20, 130);
+    LCD.SetFontScale(1.0); // Set font scale for the statistics
+    LCD.WriteAt("High Score: 0", 20, 70); // Display high score with placeholder value
+    LCD.WriteAt("Total Kills: 0", 20, 100); // Display total kills with placeholder value
+    LCD.WriteAt("Highest Level: 1", 20, 130); // Display highest level reached with placeholder value
 
-    returnTomainmenu();
+    returnTomainmenu(); // Call function to display back button and wait for user input
 }
 
 // Display game instructions
 void instructions()
 {
-    LCD.Clear();
-    LCD.SetFontColor(WHITE);
+    LCD.Clear(); // Clear the screen
+    LCD.SetFontColor(WHITE); // Set font color to white
 
-    LCD.SetFontScale(1.25);
-    LCD.WriteAt("Instructions", 80, 15);
+    LCD.SetFontScale(1.25); // Set font scale for the title
+    LCD.WriteAt("Instructions", 80, 15); //
 
+    // Display instructions with smaller font scale
     LCD.SetFontScale(0.85);
     LCD.WriteAt("Use arrow keys to move.", 10, 60);
     LCD.WriteAt("Shoot incoming zombies.", 10, 85);
@@ -128,55 +129,53 @@ void instructions()
     LCD.WriteAt("Avoid the zombies.", 10, 135);
     LCD.WriteAt("Press ESC to exit.", 10, 160);
 
-    returnTomainmenu();
+    returnTomainmenu(); // Call function to display back button and wait for user input
 }
 
 // Display developer credits
 void credits()
 {
-    LCD.Clear();
-    LCD.SetFontColor(WHITE);
+    LCD.Clear(); // Clear the screen
+    LCD.SetFontColor(WHITE); // Set font color to white
 
-    LCD.SetFontScale(1.25);
-    LCD.WriteAt("Credits", 115, 15);
+    LCD.SetFontScale(1.25); // Set font scale for the title
+    LCD.WriteAt("Credits", 115, 15); // Display the title
 
-    LCD.SetFontScale(1.0);
-    LCD.WriteAt("Zombie Survival", 70, 60);
-    LCD.WriteAt("Developed by:", 80, 90);
-    LCD.WriteAt("Eason Wang", 80, 120);
-    LCD.WriteAt("Carson Donley", 80, 145);
+    LCD.SetFontScale(1.0); // Set font scale for the credits
+    LCD.WriteAt("Zombie Survival", 70, 60); // Display game name
+    LCD.WriteAt("Developed by:", 80, 90); // Display developer credit label
+    LCD.WriteAt("Eason Wang", 80, 120); // Display developer name
+    LCD.WriteAt("Carson Donley", 80, 145); // Display developer name
 
-    returnTomainmenu();
+    returnTomainmenu(); // Call function to display back button and wait for user input
 }
 
 // Display back button and wait for user input
 void returnTomainmenu()
 {
-    float x, y;
+    float x, y; // Variables to store touch coordinates
 
-    LCD.SetFontScale(1.0);
+    LCD.SetFontScale(1.0); // Set font scale for the back button
 
-    FEHIcon::Icon back_button;
+    FEHIcon::Icon back_button; // Create an icon for the back button
 
-    back_button.SetProperties(
-        "Back", 100, 190, 120, 40, WHITE, WHITE
-    );
+    back_button.SetProperties("Back", 100, 190, 120, 40, WHITE, WHITE); // Set properties for the back button
 
-    back_button.Draw();
-    LCD.Update();
+    back_button.Draw(); // Draw the back button on the screen
+    LCD.Update(); // Update the screen to show the back button
 
-    while (1)
+    while (1) // Loop to wait for user input that keeps repeating until the back button is pressed
     {
-        if (LCD.Touch(&x, &y))
+        if (LCD.Touch(&x, &y)) // Check if the screen has been touched and get the touch coordinates
         {
-            if (back_button.Pressed(x, y, 0))
+            if (back_button.Pressed(x, y, 0)) // Check if the back button was pressed
             {
-                back_button.WhilePressed(x, y);
-                return;
+                back_button.WhilePressed(x, y); // Wait while the back button is being pressed
+                return; // Return to the previous menu (main menu)
             }
         }
 
-        LCD.Update();
-        Sleep(0.02);
+        LCD.Update(); // Update the screen
+        Sleep(0.02); 
     }
 }
