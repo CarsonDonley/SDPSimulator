@@ -1,6 +1,7 @@
 #include "gameplay.h"
 #include "FEHLCD.h"
 #include "FEHUtility.h"
+#include <FEHImages.h>
 
 // Main Menu Function Prototypes
 void mainmenu();
@@ -26,10 +27,12 @@ void mainmenu()
     LCD.Clear(); // Clear the screen
     LCD.SetFontColor(WHITE); // Set font color to white
 
-    // Display title
-    LCD.SetFontScale(1.25);
-    LCD.WriteAt("ZOMBIE SURVIVAL", 65, 15);
+    FEHImage background; // Create an image object for the background
 
+    background.Open("menubackground.png"); // open the background image file
+
+    background.Draw(0, 0); // Draw the background image at the top-left corner of the screen
+    
     // Display subtitle
     LCD.SetFontScale(1.0);
     LCD.WriteAt("Main Menu", 105, 55);
