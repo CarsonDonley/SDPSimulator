@@ -1,6 +1,7 @@
 #include "FEHLCD.h"
 #include "FEHKeyboard.h"
 #include "FEHUtility.h"
+#include "FEHImages.h"
 #include "gameplay.h"
 
 // Gameplay Function Prototypes
@@ -18,6 +19,16 @@ int level;
 int score;
 float time_remaining;
 
+// Character Images
+FEHImage playerImage;
+FEHImage zombieImage;
+
+//Background Image
+FEHImage backgroundImage;
+
+
+bool images_loaded = false;
+
 // ==============================
 // PLAYER CLASS
 // ==============================
@@ -25,16 +36,16 @@ float time_remaining;
 class Player
 {
 private:
-    float x; // Player's x-coordinate
-    const float y = 220; // Player's y-coordinate (fixed at the bottom of the screen)
-    float speed; // Player's movement speed
-    int health; // Player's health (0-100)
+    float x;
+    const float y = 220;
+    float speed;
+    int health;
 
 public:
     // Constructor
-    Player() //Initialize player with default values
+    Player()
     {
-        x = 160; 
+        x = 160;
         speed = 3;
         health = 100;
     }
@@ -49,7 +60,7 @@ public:
     // Move player horizontally
     void move(int direction)
     {
-        x += direction * speed; // Move player left or right based on direction (-1 for left, 1 for right)
+        x += direction * speed;
 
         // Prevent player from leaving the screen
         if (x < 12)
@@ -68,7 +79,7 @@ public:
     {
         health -= damage;
 
-        if (health < 0) // Ensure health does not go below 0
+        if (health < 0)
         {
             health = 0;
         }
@@ -98,39 +109,10 @@ public:
         return y;
     }
 
-    // Draw player character
+    // Draw player using PNG sprite
     void draw()
-    { // Draw player as a simple character with body, head, helmet, eyes, arms, legs, and weapon: Used ai for the player character representation in the game
-        // Body
-        LCD.SetFontColor(0x556B2F);
-        LCD.FillRectangle(x - 8, y - 5, 16, 14);
-
-        // Head
-        LCD.SetFontColor(0xDEB887);
-        LCD.FillRectangle(x - 6, y - 15, 12, 10);
-
-        // Helmet
-        LCD.SetFontColor(0x39472C);
-        LCD.FillRectangle(x - 8, y - 18, 16, 5);
-
-        // Eyes
-        LCD.SetFontColor(BLACK);
-        LCD.FillRectangle(x - 4, y - 12, 2, 2);
-        LCD.FillRectangle(x + 2, y - 12, 2, 2);
-
-        // Arms
-        LCD.SetFontColor(0xDEB887);
-        LCD.FillRectangle(x - 12, y - 4, 4, 10);
-        LCD.FillRectangle(x + 8, y - 4, 4, 10);
-
-        // Legs
-        LCD.SetFontColor(0x444444);
-        LCD.FillRectangle(x - 7, y + 9, 6, 7);
-        LCD.FillRectangle(x + 1, y + 9, 6, 7);
-
-        // Weapon
-        LCD.SetFontColor(0xAAAAAA);
-        LCD.FillRectangle(x - 2, y - 16, 4, 18);
+    {
+        playerImage.Draw(x - 9, y - 24);
     }
 };
 
@@ -149,7 +131,7 @@ private:
 
 public:
     // Constructor
-    Zombie() // Initialize zombie with default values
+    Zombie()
     {
         x = 0;
         y = 0;
@@ -207,7 +189,7 @@ public:
         return y;
     }
 
-    // Draw zombie character
+    // Draw zombie using PNG sprite
     void draw()
     {
         if (!alive)
@@ -215,28 +197,7 @@ public:
             return;
         }
 
-        // Head
-        LCD.SetFontColor(0x8DB600);
-        LCD.FillRectangle(x - 6, y - 12, 12, 10);
-
-        // Body
-        LCD.SetFontColor(0x526B34);
-        LCD.FillRectangle(x - 8, y - 2, 16, 12);
-
-        // Eyes
-        LCD.SetFontColor(RED);
-        LCD.FillRectangle(x - 4, y - 9, 2, 2);
-        LCD.FillRectangle(x + 2, y - 9, 2, 2);
-
-        // Arms
-        LCD.SetFontColor(0x8DB600);
-        LCD.FillRectangle(x - 12, y, 4, 10);
-        LCD.FillRectangle(x + 8, y, 4, 10);
-
-        // Legs
-        LCD.SetFontColor(0x444444);
-        LCD.FillRectangle(x - 7, y + 10, 6, 7);
-        LCD.FillRectangle(x + 1, y + 10, 6, 7);
+        zombieImage.Draw(x - 12, y - 15);
     }
 };
 
@@ -255,7 +216,7 @@ Zombie zombies[max_zombies];
 // GAMEPLAY FUNCTIONS
 // ==============================
 
-// Controls gameplay and calls other gameplay functions
+// Controls gameplay
 void playgame()
 {
     initialize_game();
@@ -280,6 +241,15 @@ void playgame()
 // Initialize game variables and reset player
 void initialize_game()
 {
+    // Load images only once
+    if (!images_loaded)
+    {
+        playerImage.Open("small_player.png");
+        zombieImage.Open("small_zombie.png");
+        backgroundImage.Open("background.png");
+        images_loaded = true;
+    }
+
     player.reset();
 
     kills = 0;
@@ -332,10 +302,13 @@ void update_objects()
     }
 }
 
-// Draw all game objects and statistics
 void draw_game()
 {
     LCD.Clear();
+
+    // Draw background
+    backgroundImage.Draw(0, 0);
+
     LCD.SetFontScale(1.0);
 
     // Draw player
