@@ -29,30 +29,37 @@ void mainmenu()
 
     FEHImage background; // Create an image object for the background
 
-    background.Open("menubackground.png"); // open the background image file
+    background.Open("newmenubackground.png"); // open the background image file
 
     background.Draw(0, 0); // Draw the background image at the top-left corner of the screen
 
     // Display subtitle
     LCD.SetFontScale(1.0);
-    LCD.WriteAt("Main Menu", 105, 55);
+    LCD.WriteAt("Main Menu", 105, 90);
 
     // Draw four rectangles
-    LCD.DrawRectangle(50, 90, 220, 40); // Play Game button
-    LCD.DrawRectangle(50, 140, 220, 40); // Statistics button
-    LCD.DrawRectangle(270, 90, 220, 40); // Instructions button
-    LCD.DrawRectangle(270, 140, 220, 40); // Credits button
+    LCD.DrawRectangle(50, 110, 120, 40); // Play Game button
+    LCD.DrawRectangle(50, 160, 120, 40); // Statistics button
+    LCD.DrawRectangle(170, 110, 120, 40); // Instructions button
+    LCD.DrawRectangle(170, 160, 120, 40); // Credits button
 
-    LCD.SetFontScale(0.75); // Set font scale for button labels
+    LCD.SetFontColor(DARKOLIVEGREEN); // Set font color to fill rectangles
+    LCD.FillRectangle(52, 112, 117, 37); // Fill Play Game button
+    LCD.FillRectangle(52, 162, 117, 37); // Fill Statistics button
+    LCD.FillRectangle(172, 112, 117, 37); // Fill Instructions button
+    LCD.FillRectangle(172, 162, 117, 37); // Fill Credits button
 
-    LCD.WriteAt("Play Game", 60, 100);
-    LCD.WriteAt("Statistics", 60, 150);
-    LCD.WriteAt("Instructions", 60, 200);
-    LCD.WriteAt("Credits", 60, 250);
+    LCD.SetFontColor(WHITE); // Set font color for button labels
+    LCD.SetFontScale(0.85); // Set font scale for button labels
+
+    LCD.WriteAt("Play Game", 60, 120);
+    LCD.WriteAt("Statistics", 60, 170);
+    LCD.WriteAt("Instructions", 170, 120);
+    LCD.WriteAt("Credits", 190, 170);
 
     LCD.Update(); // Update the screen to show the buttons
-
-    float x, y;
+}
+    //float x, y;
 
     // Wait for user to select a button
    /* while (1)
