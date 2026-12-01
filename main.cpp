@@ -7,7 +7,7 @@
 void statistics();
 void instructions();
 void credits();
-//void returnToMainmenu();
+void returnTomainmenu();
 
 // Controls overall program execution
 int main()
@@ -89,7 +89,8 @@ void statistics()
 {
     float x_position,y_position; // Variables to store touch coordinates
     float x_trash, y_trash; // Variables to store touch coordinates for release detection
-
+    bool buttonPressed = false; // Flag to track if the back button has been pressed
+    
     LCD.Clear(); // Clear the screen
     LCD.SetFontColor(WHITE); // Set font color to white
 
@@ -102,12 +103,19 @@ void statistics()
     LCD.WriteAt("Highest Level: 1", 20, 130); // Display highest level reached with placeholder value
 
     LCD.Update(); // Update the screen to show the statistics
-    //returnTomainmenu(); // Call function to display back button and wait for user input
+    returnTomainmenu(); // Call function to display back button and wait for user input
     
+    do
+    {
     while(!LCD.Touch(&x_position, &y_position))
     {}
     while(LCD.Touch(&x_trash, &y_trash))
     {}
+    if (x_position >= 10 && x_position <= 60 && y_position >= 210 && y_position <= 230) // Check if touch coordinates are within back button bounds
+    {
+        buttonPressed = true; // Set buttonPressed to true to exit the loop and return to the main menu
+    }
+    } while(buttonPressed == false);
 }
 
 // Display game instructions
@@ -115,6 +123,7 @@ void instructions()
 {
     float x_position,y_position; // Variables to store touch coordinates
     float x_trash, y_trash; // Variables to store touch coordinates for release detection
+    bool buttonPressed = false; // Flag to track if the back button has been pressed
 
     LCD.Clear(); // Clear the screen
     LCD.SetFontColor(WHITE); // Set font color to white
@@ -131,13 +140,19 @@ void instructions()
     LCD.WriteAt("Press ESC to exit.", 10, 160);
 
     LCD.Update(); // Update the screen to show the instructions
+    returnTomainmenu(); // Call function to display back button and wait for user input
 
+    do // Loop until the back button is pressed
+    {
     while(!LCD.Touch(&x_position, &y_position))
     {}
     while(LCD.Touch(&x_trash, &y_trash))
     {}
-
-    //returnTomainmenu(); // Call function to display back button and wait for user input
+    if (x_position >= 10 && x_position <= 60 && y_position >= 210 && y_position <= 230) // Check if touch coordinates are within back button bounds
+    {
+        buttonPressed = true; // Set buttonPressed to true to exit the loop and return to the main menu
+    }
+    } while(buttonPressed == false);
 }
 
 // Display developer credits
@@ -145,6 +160,7 @@ void credits()
 {
     float x_position,y_position; // Variables to store touch coordinates
     float x_trash, y_trash; // Variables to store touch coordinates for release detection
+    bool buttonPressed = false; // Variable to track if the back button has been pressed
     LCD.Clear(); // Clear the screen
     LCD.SetFontColor(WHITE); // Set font color to white
 
@@ -158,39 +174,27 @@ void credits()
     LCD.WriteAt("Carson Donley", 80, 145); // Display developer name
 
     LCD.Update(); // Update the screen to show the credits
+    returnTomainmenu(); // Call function to display back button and wait for user input
 
+    do
+    {
     while(!LCD.Touch(&x_position, &y_position))
     {}
     while(LCD.Touch(&x_trash, &y_trash))
     {}
-    //returnTomainmenu(); // Call function to display back button and wait for user input
+    if (x_position >= 10 && x_position <= 60 && y_position >= 210 && y_position <= 230) // Check if touch coordinates are within back button bounds
+    {
+        buttonPressed = true; // Set buttonPressed to true to exit the loop and return to the main menu
+    }
+    } while(buttonPressed == false);
 }
 
-// Display back button and wait for user input
-/*void returnTomainmenu()
+// Display back button in the bottom left corner of the screen
+void returnTomainmenu()
 {
-    float x, y; // Variables to store touch coordinates
-
     LCD.SetFontScale(1.0); // Set font scale for the back button
+    LCD.SetFontColor(WHITE); // Set font color for the back button
+    LCD.WriteAt("Back", 10, 210); // Display the back button label
 
-    FEHIcon::Icon back_button; // Create an icon for the back button
-
-    back_button.SetProperties("Back", 100, 190, 120, 40, WHITE, WHITE); // Set properties for the back button
-
-    back_button.Draw(); // Draw the back button on the screen
     LCD.Update(); // Update the screen to show the back button
-
-    while (1) // Loop to wait for user input that keeps repeating until the back button is pressed
-    {
-        if (LCD.Touch(&x, &y)) // Check if the screen has been touched and get the touch coordinates
-        {
-            if (back_button.Pressed(x, y, 0)) // Check if the back button was pressed
-            {
-                back_button.WhilePressed(x, y); // Wait while the back button is being pressed
-                return; // Return to the previous menu (main menu)
-            }
-        }
-
-        LCD.Update(); // Update the screen
-    }
-}*/
+}
