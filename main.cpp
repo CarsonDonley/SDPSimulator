@@ -32,31 +32,30 @@ void mainmenu()
     background.Open("menubackground.png"); // open the background image file
 
     background.Draw(0, 0); // Draw the background image at the top-left corner of the screen
-    
+
     // Display subtitle
     LCD.SetFontScale(1.0);
     LCD.WriteAt("Main Menu", 105, 55);
 
-    // Create four menu buttons
-    FEHIcon::Icon buttons[4];
+    // Draw four rectangles
+    LCD.DrawRectangle(50, 90, 220, 40); // Play Game button
+    LCD.DrawRectangle(50, 140, 220, 40); // Statistics button
+    LCD.DrawRectangle(270, 90, 220, 40); // Instructions button
+    LCD.DrawRectangle(270, 140, 220, 40); // Credits button
 
-    buttons[0].SetProperties("Play Game", 10, 80, 145, 50, WHITE, WHITE);
-    buttons[1].SetProperties("Statistics", 10, 145, 145, 50, WHITE, WHITE);
-    buttons[2].SetProperties("Instructions", 165, 80, 145, 50, WHITE, WHITE);
-    buttons[3].SetProperties("Credits", 165, 145, 145, 50, WHITE, WHITE);
+    LCD.SetFontScale(0.75); // Set font scale for button labels
 
-    // Draw buttons
-    for (int i = 0; i < 4; i++)
-    {
-        buttons[i].Draw();
-    }
+    LCD.WriteAt("Play Game", 60, 100);
+    LCD.WriteAt("Statistics", 60, 150);
+    LCD.WriteAt("Instructions", 60, 200);
+    LCD.WriteAt("Credits", 60, 250);
 
     LCD.Update(); // Update the screen to show the buttons
 
     float x, y;
 
     // Wait for user to select a button
-    while (1)
+   /* while (1)
     {
         if (LCD.Touch(&x, &y))
         {
@@ -94,7 +93,6 @@ void mainmenu()
         }
 
         LCD.Update(); // Update the screen to check for touch input
-        Sleep(0.02);
     }
 }
 
@@ -179,6 +177,5 @@ void returnTomainmenu()
         }
 
         LCD.Update(); // Update the screen
-        Sleep(0.02); 
     }
-}
+}*/
