@@ -43,10 +43,10 @@ int main()
     LCD.SetFontScale(0.85); // Set font scale for button labels
 
     // Display button labels
-    LCD.WriteAt("Play Game", 60, 120);
+    LCD.WriteAt("Play Game", 65, 120);
     LCD.WriteAt("Statistics", 60, 170);
     LCD.WriteAt("Instructions", 170, 120);
-    LCD.WriteAt("Credits", 190, 170);
+    LCD.WriteAt("Credits", 195, 170);
 
     LCD.Update(); // Update the screen to show the buttons
 
