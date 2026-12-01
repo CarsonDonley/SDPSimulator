@@ -4,26 +4,16 @@
 #include <FEHImages.h>
 
 // Main Menu Function Prototypes
-void mainmenu();
 void statistics();
 void instructions();
 void credits();
-void returnToMainmenu();
+//void returnToMainmenu();
 
 // Controls overall program execution
 int main()
 {
     while (1)
     {
-        mainmenu();
-    }
-
-    return 0;
-}
-
-// Display main menu and handle button selections
-void mainmenu()
-{
     LCD.Clear(); // Clear the screen
     LCD.SetFontColor(WHITE); // Set font color to white
 
@@ -52,60 +42,54 @@ void mainmenu()
     LCD.SetFontColor(WHITE); // Set font color for button labels
     LCD.SetFontScale(0.85); // Set font scale for button labels
 
+    // Display button labels
     LCD.WriteAt("Play Game", 60, 120);
     LCD.WriteAt("Statistics", 60, 170);
     LCD.WriteAt("Instructions", 170, 120);
     LCD.WriteAt("Credits", 190, 170);
 
     LCD.Update(); // Update the screen to show the buttons
-}
-    //float x, y;
 
-    // Wait for user to select a button
-   /* while (1)
-    {
-        if (LCD.Touch(&x, &y))
-        {
+    float x, y;
+        while(!LCD.Touch(&x, &y)) // Wait for a touch input
+        {}
+        while(LCD.Touch(&x, &y)) // Wait for the touch to be released
+        {}
             // Testing if Play Game button was pressed
-            if (buttons[0].Pressed(x, y, 0))
+            if (x >= 50 && x <= 170 && y >= 110 && y <= 150) // Check if touch coordinates are within Play Game button bounds
             {
-                buttons[0].WhilePressed(x, y);
                 playgame();
-                return;
             }
 
             // Testing if Statistics button was pressed
-            else if (buttons[1].Pressed(x, y, 0))
+            else if (x >= 50 && x <= 170 && y >= 160 && y <= 200) // Check if touch coordinates are within Statistics button bounds
             {
-                buttons[1].WhilePressed(x, y);
                 statistics();
-                return;
             }
 
             // Testing if Instructions button was pressed
-            else if (buttons[2].Pressed(x, y, 0))
+            else if (x >= 170 && x <= 290 && y >= 110 && y <= 150) // Check if touch coordinates are within Instructions button bounds
             {
-                buttons[2].WhilePressed(x, y);
                 instructions();
-                return;
             }
 
             // Testing if Credits button was pressed
-            else if (buttons[3].Pressed(x, y, 0))
+            else if (x >= 170 && x <= 290 && y >= 160 && y <= 200) // Check if touch coordinates are within Credits button bounds
             {
-                buttons[3].WhilePressed(x, y);
                 credits();
-                return;
             }
-        }
 
         LCD.Update(); // Update the screen to check for touch input
+
     }
 }
 
 // Display game statistics
 void statistics()
 {
+    float x_position,y_position; // Variables to store touch coordinates
+    float x_trash, y_trash; // Variables to store touch coordinates for release detection
+
     LCD.Clear(); // Clear the screen
     LCD.SetFontColor(WHITE); // Set font color to white
 
@@ -117,12 +101,21 @@ void statistics()
     LCD.WriteAt("Total Kills: 0", 20, 100); // Display total kills with placeholder value
     LCD.WriteAt("Highest Level: 1", 20, 130); // Display highest level reached with placeholder value
 
-    returnTomainmenu(); // Call function to display back button and wait for user input
+    LCD.Update(); // Update the screen to show the statistics
+    //returnTomainmenu(); // Call function to display back button and wait for user input
+    
+    while(!LCD.Touch(&x_position, &y_position))
+    {}
+    while(LCD.Touch(&x_trash, &y_trash))
+    {}
 }
 
 // Display game instructions
 void instructions()
 {
+    float x_position,y_position; // Variables to store touch coordinates
+    float x_trash, y_trash; // Variables to store touch coordinates for release detection
+
     LCD.Clear(); // Clear the screen
     LCD.SetFontColor(WHITE); // Set font color to white
 
@@ -137,12 +130,21 @@ void instructions()
     LCD.WriteAt("Avoid the zombies.", 10, 135);
     LCD.WriteAt("Press ESC to exit.", 10, 160);
 
-    returnTomainmenu(); // Call function to display back button and wait for user input
+    LCD.Update(); // Update the screen to show the instructions
+
+    while(!LCD.Touch(&x_position, &y_position))
+    {}
+    while(LCD.Touch(&x_trash, &y_trash))
+    {}
+
+    //returnTomainmenu(); // Call function to display back button and wait for user input
 }
 
 // Display developer credits
 void credits()
 {
+    float x_position,y_position; // Variables to store touch coordinates
+    float x_trash, y_trash; // Variables to store touch coordinates for release detection
     LCD.Clear(); // Clear the screen
     LCD.SetFontColor(WHITE); // Set font color to white
 
@@ -155,11 +157,17 @@ void credits()
     LCD.WriteAt("Eason Wang", 80, 120); // Display developer name
     LCD.WriteAt("Carson Donley", 80, 145); // Display developer name
 
-    returnTomainmenu(); // Call function to display back button and wait for user input
+    LCD.Update(); // Update the screen to show the credits
+
+    while(!LCD.Touch(&x_position, &y_position))
+    {}
+    while(LCD.Touch(&x_trash, &y_trash))
+    {}
+    //returnTomainmenu(); // Call function to display back button and wait for user input
 }
 
 // Display back button and wait for user input
-void returnTomainmenu()
+/*void returnTomainmenu()
 {
     float x, y; // Variables to store touch coordinates
 
