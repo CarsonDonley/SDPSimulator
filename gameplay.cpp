@@ -25,16 +25,16 @@ float time_remaining;
 class Player
 {
 private:
-    float x;
-    const float y = 220;
-    float speed;
-    int health;
+    float x; // Player's x-coordinate
+    const float y = 220; // Player's y-coordinate (fixed at the bottom of the screen)
+    float speed; // Player's movement speed
+    int health; // Player's health (0-100)
 
 public:
     // Constructor
-    Player()
+    Player() //Initialize player with default values
     {
-        x = 160;
+        x = 160; 
         speed = 3;
         health = 100;
     }
@@ -49,7 +49,7 @@ public:
     // Move player horizontally
     void move(int direction)
     {
-        x += direction * speed;
+        x += direction * speed; // Move player left or right based on direction (-1 for left, 1 for right)
 
         // Prevent player from leaving the screen
         if (x < 12)
@@ -68,7 +68,7 @@ public:
     {
         health -= damage;
 
-        if (health < 0)
+        if (health < 0) // Ensure health does not go below 0
         {
             health = 0;
         }
@@ -100,7 +100,7 @@ public:
 
     // Draw player character
     void draw()
-    {
+    { // Draw player as a simple character with body, head, helmet, eyes, arms, legs, and weapon: Used ai for the player character representation in the game
         // Body
         LCD.SetFontColor(0x556B2F);
         LCD.FillRectangle(x - 8, y - 5, 16, 14);
@@ -149,7 +149,7 @@ private:
 
 public:
     // Constructor
-    Zombie()
+    Zombie() // Initialize zombie with default values
     {
         x = 0;
         y = 0;
