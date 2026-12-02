@@ -27,7 +27,7 @@ void load_statistics();
 
 // Global Game Variables
 int kills; // Number of zombies killed
-int level; // Current game level
+int level=2; // Current game level
 int score; // Player's score
 int zombie_count; // initializes number of zombies in each level to assist with spawning zombies function
 int next_zombie; // assists as counter variable in spawning zombies function
