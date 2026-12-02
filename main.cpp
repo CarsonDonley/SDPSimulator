@@ -11,25 +11,25 @@ void returnTomainmenu();
 
 //Gameplay Function Prototypes
 void initialize_game();
+void initialize_game_variables();
 void initialize_level();
 void initialize_zombies();
 void process_key_input();
 void check_collisions();
 void check_level_complete();
 void update_objects();
-void update_timer();
+void save_stats();
 void draw_game();
 void playgame();
 void death_screen();
-
-// Statistics Function Prototypes
-void save_statistics();
-void load_statistics();
 
 // Global Game Variables
 int kills; // Number of zombies killed
 int level; // Current game level
 int score; // Player's score
+int high_score = 0; // Variable to save player's high score
+int high_level = 1; // Variable to save player's highest level
+int combined_kills = 0; //Saves number of kills over time
 int zombie_count; // initializes number of zombies in each level to assist with spawning zombies function
 int next_zombie; // assists as counter variable in spawning zombies function
 float time_remaining; // Time remaining for the current level
@@ -114,6 +114,13 @@ class Player
         bool is_alive()
         {
             return alive; // Return player alive status
+        }
+        
+        void reset()
+        {
+            x_player = 160;
+            health = 100;
+            alive = true;
         }
 };
 
@@ -343,6 +350,7 @@ void playgame()
         Sleep(0.02); // Pause for a short duration to control game speed
     }
 
+    save_stats();
     death_screen(); // Display the death screen when the player dies
 }
 
@@ -356,9 +364,18 @@ void statistics()
     LCD.WriteAt("Statistics", 100, 15); //  Display the title
 
     LCD.SetFontScale(1.0); // Set font scale for the statistics
-    LCD.WriteAt("High Score: 0", 20, 70); // Display high score with placeholder value
-    LCD.WriteAt("Total Kills: 0", 20, 100); // Display total kills with placeholder value
-    LCD.WriteAt("Highest Level: 1", 20, 130); // Display highest level reached with placeholder value
+
+    //Display high score
+    LCD.WriteAt("High Score:", 20, 70);
+    LCD.WriteAt(high_score, 160, 70); 
+
+    //Display total kills
+    LCD.WriteAt("Total Kills:", 20, 100);
+    LCD.WriteAt(combined_kills, 180, 100);
+
+    //Display highest level reached
+    LCD.WriteAt("Highest Level:", 20, 130); 
+    LCD.WriteAt(high_level, 180, 130);
 
     LCD.Update(); // Update the screen to show the statistics
     returnTomainmenu(); // Call function to display back button and wait for user input
@@ -471,12 +488,18 @@ void death_screen()
         buttonPressed = true; // Set buttonPressed to true to exit the loop and return to the main menu
     }
     } while(buttonPressed == false);
+
 }
 void initialize_game()
 {
+    player.reset(); //Resetting player position and health
     kills = 0; // Reset kills to 0
     level = 1; // Reset level to 1
     score = 0; // Reset score to 0
+    next_zombie = 0; // Reset zombie spawner variable to 0
+    time_since_last_shot = 0; //Resetting time since last shot
+    time_of_last_shot = TimeNow(); //Setting time of last shot to now
+    time_of_last_zombie_spawn = TimeNow(); //Setting time of last zombie spawn to now
 
     if (images_loaded == false) // Check if images have already been loaded
     {
@@ -487,6 +510,7 @@ void initialize_game()
         images_loaded = true; // Set images_loaded to true to prevent reloading
     }
 }
+
 void initialize_level()
 {
 
@@ -706,4 +730,20 @@ void check_collisions()
                 }
             }
          }
+}
+
+void save_stats()
+{
+    
+    if(level > high_level)
+    {
+        high_level = level;
+    }
+
+    if(score > high_score)
+    {
+        high_score = score;
+    }
+
+    combined_kills += kills;
 }
