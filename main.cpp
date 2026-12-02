@@ -12,12 +12,14 @@ void returnTomainmenu();
 //Gameplay Function Prototypes
 void initialize_game();
 void initialize_level();
+void initialize_zombies();
 void process_key_input();
 void check_collisions();
 void update_objects();
 void update_timer();
 void draw_game();
 void playgame();
+void death_screen();
 
 // Statistics Function Prototypes
 void save_statistics();
@@ -27,9 +29,19 @@ void load_statistics();
 int kills; // Number of zombies killed
 int level; // Current game level
 int score; // Player's score
+int zombie_count; // initializes number of zombies in each level to assist with spawning zombies function
+int next_zombie; // assists as counter variable in spawning zombies function
 float time_remaining; // Time remaining for the current level
 float x_position, y_position; // Variables to store touch coordinates
 float x_trash, y_trash; // Variables to store touch coordinates for release detection
+float time_since_last_shot; // Time since the last projectile was fired
+float time_of_last_shot; // Time when the last projectile was fired
+float zombie_x_positions[10]; // Array to store x-coordinates for zombie spawning
+float zombie_speed; // Variable to store zombie speed
+float zombie_spawn_interval; // Interval between zombie spawns
+float time_of_last_zombie_spawn; // Time since the last zombie was spawned
+float zombie_damage; // Damage dealt by zombies to the player
+float player_damage; // Damage dealt by the projectile to the zombies
 bool buttonPressed = false; // Flag to track if a button has been pressed
 bool images_loaded = false; // Flag to track if images have been loaded
 
@@ -88,6 +100,16 @@ class Player
             return health; // Return player health
         }
 
+        void take_damage(int damage)
+        {
+            health -= damage; // Reduce player health by damage amount
+            if (health <= 0)
+            {
+                health = 0; // Set health to 0 if it goes below 0
+                alive = false; // Set player alive status to false
+            }
+        }
+
         bool is_alive()
         {
             return alive; // Return player alive status
@@ -114,7 +136,7 @@ class Zombie
             y_zombie = 0;
             health = 100;
             speed = 1.0;
-            alive = true;
+            alive = false;
         }
         void spawn(int start_x, int start_y, float start_speed)
         {
@@ -138,9 +160,22 @@ class Zombie
                 y_zombie += speed; // Update zombie y-coordinate based on speed
             }
         }
+        int zombieposition()
+        {
+            return y_zombie; // Return zombie y-coordinate
+        }
         bool is_alive()
         {
             return alive; // Return zombie alive status
+        }
+        void take_damage(int damage)
+        {
+            health -= damage; // Reduce zombie health by damage amount
+            if (health <= 0)
+            {
+                health = 0; // Set health to 0 if it goes below 0
+                alive = false; // Set zombie alive status to false
+            }
         }
     };
 
@@ -188,8 +223,16 @@ class Projectiles
         {
             return active; // Return projectile active status
         }
+        void deactivate_projectile()
+        {
+            if(y_projectile < 0) // Check if projectile has moved off the top of the screen
+            {
+                active = false; // Set projectile active status to false
+                y_projectile = 195; // Reset projectile y-coordinate for next spawn
+            }
+        }
 };
-Projectiles projectiles[10]; // Array of projectile objects representing the projectiles in the game
+Projectiles projectiles[50]; // Array of projectile objects representing the projectiles in the game
 
 // Controls overall program execution
 int main()
@@ -273,8 +316,14 @@ void playgame()
     while(player.is_alive()) // Continue the game loop while the player is alive
     {
         process_key_input(); // Check for player input and move the player accordingly
+
+        initialize_zombies(); //Call initialize zombies function to spawn zombies at different time intervals
+
         update_objects(); // Update the positions of all game objects
         draw_game(); // Redraw the game screen with updated positions
+        check_collisions(); // Check for collisions between the player and zombies, and the projectiles and zombies
+
+        time_since_last_shot = TimeNow() - time_of_last_shot; // Update the time since the last projectile was fired
 
         if (Keyboard.isPressed(KEY_ESCAPE)) // Check if the Escape key is pressed
         {
@@ -283,6 +332,7 @@ void playgame()
         Sleep(0.02); // Pause for a short duration to control game speed
     }
 
+    death_screen(); // Display the death screen when the player dies
 }
 
 // Display game statistics
@@ -389,6 +439,28 @@ void returnTomainmenu()
     LCD.Update(); // Update the screen to show the back button
 }
 
+void death_screen()
+{
+    LCD.Clear(); // Clear the screen
+    LCD.SetFontColor(WHITE); // Set font color to white
+    LCD.SetFontScale(1.5); // Set font scale for the death message
+    LCD.WriteAt("You Died!", 100, 100); // Display the death message
+    LCD.Update(); // Update the screen to show the death message
+
+    returnTomainmenu(); // Call function to display back button and wait for user input
+
+    do
+    {
+    while(!LCD.Touch(&x_position, &y_position))
+    {}
+    while(LCD.Touch(&x_trash, &y_trash))
+    {}
+    if (x_position >= 10 && x_position <= 60 && y_position >= 210 && y_position <= 230) // Check if touch coordinates are within back button bounds
+    {
+        buttonPressed = true; // Set buttonPressed to true to exit the loop and return to the main menu
+    }
+    } while(buttonPressed == false);
+}
 void initialize_game()
 {
     kills = 0; // Reset kills to 0
@@ -400,44 +472,69 @@ void initialize_game()
         playerImage.Open("small_player.png"); // Load player image
         zombieImage.Open("small_zombie.png"); // Load zombie image
         lvl1backgroundImage.Open("lvl1background.png"); // Load background image
-        projectileImage.Open("game_projectile.png"); // Load projectile image
+        projectileImage.Open("small_zombie.png"); // Load projectile image
         images_loaded = true; // Set images_loaded to true to prevent reloading
     }
 }
 void initialize_level()
 {
-    int zombie_x_positions[10]; // Array to store x-coordinates for zombie spawning
-    int zombie_speed; // Variable to store zombie speed
 
     switch (level) // Determine zombie spawn positions based on the current level
     {
         case 1:
-            zombie_x_positions[1] = 100;
-            zombie_x_positions[2] = 150;
-            zombie_x_positions[3] = 200;
+            zombie_x_positions[0] = 100;
+            zombie_x_positions[1] = 150;
+            zombie_x_positions[2] = 200;
+
+            zombie_count = 3; // set zombie count
             zombie_speed = 1; // Set zombie speed for level 1
+            zombie_damage = 40; // Set zombie damage for level 1
+            player_damage = 50; // Set player damage for level 1
+            zombie_spawn_interval = 2.0; // Set zombie spawn interval for level 1
             break;
         case 2:
             zombie_x_positions[0] = 30;
-            zombie_x_positions[1] = 80;
+            zombie_x_positions[1] = 180;
             zombie_x_positions[2] = 130;
-            zombie_x_positions[3] = 180;
-            zombie_x_positions[4] = 230;
+            zombie_x_positions[3] = 100;
+            zombie_x_positions[4] = 200;
+
+            zombie_count = 5; // set zombie count
             zombie_speed = 1.5; // Set zombie speed for level 2
+            zombie_damage = 50; // Set zombie damage for level 2
+            player_damage = 34; // Set player damage for level 2
+            zombie_spawn_interval = 1.0; // Set zombie spawn interval for level 2
             break;
         case 3:
-            zombie_x_positions[0] = 20;
+            zombie_x_positions[0] = 120;
             zombie_x_positions[1] = 70;
-            zombie_x_positions[2] = 120;
+            zombie_x_positions[2] = 20;
             zombie_x_positions[3] = 170;
-            zombie_x_positions[4] = 220;
+            zombie_x_positions[4] = 70;
             zombie_x_positions[5] = 270;
+
+            zombie_count = 6; // Set zombie count
             zombie_speed = 2; // Set zombie speed for level 3
+            zombie_damage = 50; // Set zombie damage for level 3
+            player_damage = 21; // Set player damage for level 3
+            zombie_spawn_interval = 0.5; // Set zombie spawn interval for level 3
             break;
     }
-    for (int i = 0; i < 10; i++) // Loop through all zombies
+    next_zombie = 0; // initialize zombie spawn counter variable to 0
+    time_of_last_zombie_spawn = TimeNow();
+}
+
+void initialize_zombies()
+{
+    if (next_zombie < zombie_count) //Checking if all zombies have been spawned
     {
-        zombies[i].spawn(zombie_x_positions[i], 0, zombie_speed); // Spawn each zombie at a specific position with the determined speed
+         if (TimeNow() - time_of_last_zombie_spawn >= zombie_spawn_interval) //Only spawning zombie if zombie spawn interval has passed
+        {
+            zombies[next_zombie].spawn(zombie_x_positions[next_zombie], 0, zombie_speed);
+
+            next_zombie++; //Incrementing next_zombie counter variable
+            time_of_last_zombie_spawn = TimeNow();
+        }
     }
 }
 void draw_game()
@@ -456,9 +553,9 @@ void draw_game()
         }
     }
 
-    for (int i = 0; i < 10; i++) // Loop through all zombies
+    for (int i = 0; i < 10; i++) // Drawing Zombies to screen
     {
-        zombies[i].draw(); // Call the draw function for each zombie
+    zombies[i].draw();
     }
 
     LCD.SetFontScale(1.0); // Set font scale for game screen labels
@@ -486,13 +583,14 @@ void process_key_input()
     {
         player.move(1); // Move player right
     }
-    if (Keyboard.isPressed(KEY_LEFT) || Keyboard.isPressed(KEY_RIGHT)) // Spawn projectile when either left or right arrow key is pressed
+    if ((Keyboard.isPressed(KEY_LEFT) || Keyboard.isPressed(KEY_RIGHT)) && time_since_last_shot >= 0.2) // Spawn projectile when either left or right arrow key is pressed and cooldown time has passed
     {
-        for (int i = 0; i < 10; i++) // Loop through all projectiles
+        for (int i = 0; i < 50; i++) // Loop through all projectiles
         {
             if (!projectiles[i].is_active()) // Check if the projectile is not active
             {
                 projectiles[i].spawn(player.get_x()); // Spawn projectile at player's position
+                time_of_last_shot = TimeNow(); // Reset time of last shot
                 break; // Exit the loop once a inactive projectile is found and spawned
             }
         }
@@ -509,12 +607,27 @@ void update_objects()
         }
     }
     
-    for (int i = 0; i < 10; i++) // Loop through all projectiles
+    for (int i = 0; i < 50; i++) // Loop through all projectiles
     {
         if (projectiles[i].is_active()) // Check if the projectile is active
         {
             projectiles[i].move(); // Move the projectile up the screen
+            projectiles[i].deactivate_projectile(); // Deactivate the projectile if it moves off the top of the screen
         }
     }
 }
 
+void check_collisions()
+{
+    for (int i = 0; i<10; i++) // Loop through all zombies
+    {
+        if (zombies[i].is_alive()) // check if each zombie is alive
+        {
+            if (zombies[i].zombieposition() == player.get_y())  
+            {
+                player.take_damage(zombie_damage); // Reduce player health by zombie damage
+                zombies[i].take_damage(100); // Kill the zombie upon collision with the player
+            }
+        }
+    }
+}
