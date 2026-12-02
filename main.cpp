@@ -1,13 +1,132 @@
-#include <gameplay.h>
+//#include <gameplay.h>
 #include <FEHLCD.h>
 #include <FEHUtility.h>
 #include <FEHImages.h>
+#include <FEHKeyboard.h>
 
 // Main Menu Function Prototypes
 void statistics();
 void instructions();
 void credits();
 void returnTomainmenu();
+
+//Gameplay Function Prototypes
+void initialize_game();
+void initialize_level();
+void process_key_input();
+void initialize_zombies();
+void check_collisions();
+void update_objects();
+void update_timer();
+void draw_game();
+void playgame();
+
+// Statistics Function Prototypes
+void save_statistics();
+void load_statistics();
+
+// Player Class Definition
+class Player
+{
+    private: 
+        int x_player; // player x-coordinate
+        const int y_player = 220; // player y-coordinate
+        int health; // player health
+        float speed; // player movement speed
+
+    public:
+        // Constructor
+        Player()
+        {
+            x_player = 160;
+            health = 100;
+            speed = 3.0;
+        }
+        void draw()
+        {
+            playerImage.Draw(x_player-9,y_player-24); // Draw player image compensating for image size
+        }
+        void move(int direction)
+        {
+            x_player = x_player + direction * speed; // Update player x-coordinate based on direction and speed
+            if (x_player < 12)
+            {
+                x_player = 12; // prevent player from moving off left edge compensating for image size
+            }
+            if (x_player > 308)
+            {
+                x_player = 308; // prevent player from moving off right edge compensating for image size
+            }
+        }
+        int get_x()
+        {
+            return x_player; // Return player x-coordinate
+        }
+        int get_y()
+        {
+            return y_player; // Return player y-coordinate
+        }
+        int get_health()
+        {
+            return health; // Return player health
+        }
+
+};
+
+// Zombie Class Definition
+class Zombie
+{
+    private:
+        int x_zombie; // zombie x-coordinate
+        int y_zombie; // zombie y-coordinate
+        int health; // zombie health
+        float speed; // zombie movement speed
+        bool alive; // zombie alive status
+
+    public:
+        // Constructor
+        Zombie()
+        {
+            x_zombie = 0;
+            y_zombie = 0;
+            health = 100;
+            speed = 1.0;
+            alive = true;
+        }
+        void draw()
+        {
+            if (alive)
+            {
+                zombieImage.Draw(x_zombie-12,y_zombie-15); // Draw zombie image compensating for image size
+            }
+        }
+        void move()
+        {
+            if (alive)
+            {
+                y_zombie += speed; // Update zombie y-coordinate based on speed
+            }
+        }
+
+    };
+
+// Global Game Variables
+int kills; // Number of zombies killed
+int level; // Current game level
+int score; // Player's score
+float time_remaining; // Time remaining for the current level
+float x_position, y_position; // Variables to store touch coordinates
+float x_trash, y_trash; // Variables to store touch coordinates for release detection
+bool buttonPressed = false; // Flag to track if a button has been pressed
+bool images_loaded = false; // Flag to track if images have been loaded
+
+FEHImage playerImage; // Image for the player character
+FEHImage zombieImage;// Image for the zombie character
+FEHImage MenubackgroundImage; // Image for the game background
+FEHImage lvl1backgroundImage; // Image for level 1 background
+
+Player player; // player object representing the player character
+
 
 // Controls overall program execution
 int main()
@@ -17,11 +136,10 @@ int main()
     LCD.Clear(); // Clear the screen
     LCD.SetFontColor(WHITE); // Set font color to white
 
-    FEHImage background; // Create an image object for the background
 
-    background.Open("newmenubackground.png"); // open the background image file
+    MenubackgroundImage.Open("newmenubackground.png"); // open the background image file
 
-    background.Draw(0, 0); // Draw the background image at the top-left corner of the screen
+    MenubackgroundImage.Draw(0, 0); // Draw the background image at the top-left corner of the screen
 
     // Display subtitle
     LCD.SetFontScale(1.0);
@@ -84,13 +202,15 @@ int main()
     }
 }
 
+void playgame()
+{
+    initialize_game(); // Initialize game variables and load images
+    draw_game(); // Draw the initial game screen
+}
+
 // Display game statistics
 void statistics()
-{
-    float x_position,y_position; // Variables to store touch coordinates
-    float x_trash, y_trash; // Variables to store touch coordinates for release detection
-    bool buttonPressed = false; // Flag to track if the back button has been pressed
-    
+{   
     LCD.Clear(); // Clear the screen
     LCD.SetFontColor(WHITE); // Set font color to white
 
@@ -121,10 +241,6 @@ void statistics()
 // Display game instructions
 void instructions()
 {
-    float x_position,y_position; // Variables to store touch coordinates
-    float x_trash, y_trash; // Variables to store touch coordinates for release detection
-    bool buttonPressed = false; // Flag to track if the back button has been pressed
-
     LCD.Clear(); // Clear the screen
     LCD.SetFontColor(WHITE); // Set font color to white
 
@@ -158,9 +274,6 @@ void instructions()
 // Display developer credits
 void credits()
 {
-    float x_position,y_position; // Variables to store touch coordinates
-    float x_trash, y_trash; // Variables to store touch coordinates for release detection
-    bool buttonPressed = false; // Variable to track if the back button has been pressed
     LCD.Clear(); // Clear the screen
     LCD.SetFontColor(WHITE); // Set font color to white
 
@@ -198,3 +311,52 @@ void returnTomainmenu()
 
     LCD.Update(); // Update the screen to show the back button
 }
+
+void initialize_game()
+{
+    kills = 0; // Reset kills to 0
+    level = 1; // Reset level to 1
+    score = 0; // Reset score to 0
+
+    if (images_loaded == false) // Check if images have already been loaded
+    {
+        playerImage.Open("player.png"); // Load player image
+        zombieImage.Open("zombie.png"); // Load zombie image
+        lvl1backgroundImage.Open("lvl1background.png"); // Load background image
+        images_loaded = true; // Set images_loaded to true to prevent reloading
+    }
+}
+
+void draw_game()
+{
+    LCD.Clear(); // clear the screen
+
+    lvl1backgroundImage.Draw(0, 0); // Draw the level 1 background image
+
+    player.draw(); //Call the draw function for the player
+
+    LCD.SetFontScale(1.0); // Set font scale for game screen labels
+    LCD.SetFontColor(WHITE); // Set font color for game screen labels
+
+    LCD.WriteAt("HP:", 5, 5); // Display player health label
+    LCD.WriteAt(player.get_health(), 45, 5); // Display player health value
+
+    LCD.WriteAt("Score:", 190, 5); // Display score label
+    LCD.WriteAt(score, 265, 5); // Display score value
+
+    LCD.WriteAt("Level:", 5, 25); // Display level label
+    LCD.WriteAt(level, 80, 25); // Display level value
+}
+
+void process_key_input()
+{
+    if (Keyboard.isPressed(KEY_LEFT)) // Check if left arrow key is pressed
+    {
+        player.move(-1); // Move player left
+    }
+    else if (Keyboard.isPressed(KEY_RIGHT)) // Check if right arrow key is pressed
+    {
+        player.move(1); // Move player right
+    }
+}
+
