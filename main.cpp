@@ -472,7 +472,7 @@ void initialize_game()
         playerImage.Open("small_player.png"); // Load player image
         zombieImage.Open("small_zombie.png"); // Load zombie image
         lvl1backgroundImage.Open("lvl1background.png"); // Load background image
-        projectileImage.Open("small_zombie.png"); // Load projectile image
+        projectileImage.Open("projectile.png"); // Load projectile image
         images_loaded = true; // Set images_loaded to true to prevent reloading
     }
 }
