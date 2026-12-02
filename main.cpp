@@ -1,6 +1,6 @@
-#include "gameplay.h"
-#include "FEHLCD.h"
-#include "FEHUtility.h"
+#include <gameplay.h>
+#include <FEHLCD.h>
+#include <FEHUtility.h>
 #include <FEHImages.h>
 
 // Main Menu Function Prototypes

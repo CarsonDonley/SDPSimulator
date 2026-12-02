@@ -1,8 +1,8 @@
-#include "FEHLCD.h"
-#include "FEHKeyboard.h"
-#include "FEHUtility.h"
-#include "FEHImages.h"
-#include "gameplay.h"
+#include <FEHLCD.h>
+#include <FEHKeyboard.h>
+#include <FEHUtility.h>
+#include <FEHImages.h>
+#include <gameplay.h>
 
 // Gameplay Function Prototypes
 void initialize_game();
