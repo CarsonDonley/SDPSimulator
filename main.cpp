@@ -22,6 +22,7 @@ void save_stats();
 void draw_game();
 void playgame();
 void death_screen();
+void victory_screen();
 
 // Global Game Variables
 int kills; // Number of zombies killed
@@ -44,6 +45,7 @@ float time_of_last_zombie_spawn; // Time since the last zombie was spawned
 float zombie_damage; // Damage dealt by zombies to the player
 float player_damage; // Damage dealt by the projectile to the zombies
 bool buttonPressed = false; // Flag to track if a button has been pressed
+bool game_won = false; // Flag to track if the game has been won
 bool images_loaded = false; // Flag to track if images have been loaded
 
 FEHImage playerImage; // Image for the player character
@@ -51,6 +53,7 @@ FEHImage zombieImage;// Image for the zombie character
 FEHImage MenubackgroundImage; // Image for the game background
 FEHImage projectileImage; // Image for the projectile
 FEHImage lvl1backgroundImage; // Image for level 1 background
+FEHImage victoryScreen; // Image for victory screen background
 
 
 // Player Class Definition
@@ -189,6 +192,10 @@ class Zombie
                 alive = false; // Set zombie alive status to false
             }
         }
+        void deactivate()
+        {
+            alive = false; //Decativates zombies for restarting game
+        }
     };
 
 Zombie zombies[10]; // Array of zombie objects representing the zombies in the game
@@ -326,7 +333,7 @@ int main()
 }
 
 void playgame()
-{
+{   
     initialize_game(); // Initialize game variables and load images
     initialize_level(); // Initialize the current level and spawn zombies
 
@@ -343,15 +350,23 @@ void playgame()
         
         time_since_last_shot = TimeNow() - time_of_last_shot; // Update the time since the last projectile was fired
 
+        if (buttonPressed)
+        {
+            break; //breaks out of game and goes back to main menu
+        }
+
         if (Keyboard.isPressed(KEY_ESCAPE)) // Check if the Escape key is pressed
         {
             break; // Exit the game loop and return to the main menu
         }
         Sleep(0.02); // Pause for a short duration to control game speed
     }
-
+    
+    if (!player.is_alive() && !game_won)
+    {
+        death_screen(); // Display the death screen when the player is dead
+    }
     save_stats();
-    death_screen(); // Display the death screen when the player dies
 }
 
 // Display game statistics
@@ -375,7 +390,7 @@ void statistics()
 
     //Display highest level reached
     LCD.WriteAt("Highest Level:", 20, 130); 
-    LCD.WriteAt(high_level, 180, 130);
+    LCD.WriteAt(high_level, 200, 130);
 
     LCD.Update(); // Update the screen to show the statistics
     returnTomainmenu(); // Call function to display back button and wait for user input
@@ -403,12 +418,15 @@ void instructions()
     LCD.WriteAt("Instructions", 80, 15); //
 
     // Display instructions with smaller font scale
-    LCD.SetFontScale(0.85);
-    LCD.WriteAt("Use arrow keys to move.", 10, 60);
-    LCD.WriteAt("Shoot incoming zombies.", 10, 85);
-    LCD.WriteAt("Survive each level.", 10, 110);
-    LCD.WriteAt("Avoid the zombies.", 10, 135);
-    LCD.WriteAt("Press ESC to exit.", 10, 160);
+    LCD.SetFontScale(0.75);
+    LCD.WriteAt("Use arrow keys to move.", 10, 55);
+    LCD.WriteAt("Character shoots as you move.", 10, 80);
+    LCD.WriteAt("Shoot incoming zombies.", 10, 105);
+    LCD.WriteAt("Survive each level.", 10, 130);
+    LCD.SetFontScale(0.7);
+    LCD.WriteAt("Lose health if zombies reach bottom.", 10, 155);
+    LCD.SetFontScale(0.75);
+    LCD.WriteAt("Press ESC to exit.", 10, 180);
 
     LCD.Update(); // Update the screen to show the instructions
     returnTomainmenu(); // Call function to display back button and wait for user input
@@ -491,7 +509,9 @@ void death_screen()
 
 }
 void initialize_game()
-{
+{  
+    game_won = false;
+    buttonPressed = false; //resetting back button boolean value
     player.reset(); //Resetting player position and health
     kills = 0; // Reset kills to 0
     level = 1; // Reset level to 1
@@ -501,12 +521,23 @@ void initialize_game()
     time_of_last_shot = TimeNow(); //Setting time of last shot to now
     time_of_last_zombie_spawn = TimeNow(); //Setting time of last zombie spawn to now
 
+    for(int i=0; i<10; i++)
+    {
+        zombies[i].deactivate(); // deactivates zombies that were left from last level
+    }
+
+    for(int i=0; i<50; i++)
+    {
+        projectiles[i].deactivate_projectile(); //deactivating all remaining projectiles left on the screen
+    }
+
     if (images_loaded == false) // Check if images have already been loaded
     {
         playerImage.Open("small_player.png"); // Load player image
         zombieImage.Open("small_zombie.png"); // Load zombie image
         lvl1backgroundImage.Open("lvl1background.png"); // Load background image
         projectileImage.Open("projectile.png"); // Load projectile image
+        victoryScreen.Open("victory_screen.png");
         images_loaded = true; // Set images_loaded to true to prevent reloading
     }
 }
@@ -524,7 +555,7 @@ void initialize_level()
             zombie_count = 3; // set zombie count
             zombie_speed = 1; // Set zombie speed for level 1
             zombie_damage = 40; // Set zombie damage for level 1
-            player_damage = 50; // Set player damage for level 1
+            player_damage = 100; // Set player damage for level 1
             zombie_spawn_interval = 2.0; // Set zombie spawn interval for level 1
             break;
         case 2:
@@ -537,7 +568,7 @@ void initialize_level()
             zombie_count = 5; // set zombie count
             zombie_speed = 1.5; // Set zombie speed for level 2
             zombie_damage = 50; // Set zombie damage for level 2
-            player_damage = 34; // Set player damage for level 2
+            player_damage = 50; // Set player damage for level 2
             zombie_spawn_interval = 1.0; // Set zombie spawn interval for level 2
             break;
         case 3:
@@ -549,9 +580,9 @@ void initialize_level()
             zombie_x_positions[5] = 270;
 
             zombie_count = 6; // Set zombie count
-            zombie_speed = 2; // Set zombie speed for level 3
+            zombie_speed = 1.25; // Set zombie speed for level 3
             zombie_damage = 50; // Set zombie damage for level 3
-            player_damage = 21; // Set player damage for level 3
+            player_damage = 34; // Set player damage for level 3
             zombie_spawn_interval = 0.5; // Set zombie spawn interval for level 3
             break;
     }
@@ -661,7 +692,7 @@ void check_level_complete()
 
             else
             {
-                return;
+                victory_screen();
             }
         }
 }
@@ -746,4 +777,40 @@ void save_stats()
     }
 
     combined_kills += kills;
+}
+
+void victory_screen()
+{
+    LCD.Clear(); // Clear Screen
+    game_won = true; //setting value of game won boolean variable to true
+    victoryScreen.Draw(0,0); //Drawing victory screen as background
+
+    LCD.SetFontColor(WHITE); //Setting font color for displaying stats on victory screen
+    LCD.SetFontScale(1.0); //Setting font scale for displaying stats on victory screen
+
+    //Displaying score of Round
+    LCD.WriteAt("Score:",40,100); 
+    LCD.WriteAt(score, 110, 100);
+
+    //Displaying Final Health
+    LCD.WriteAt("Final Health:", 40, 130); 
+    LCD.WriteAt(player.get_health(), 200, 130);
+
+    //Displaying Kills
+    LCD.WriteAt("Zombies Killed:", 40,160);
+    LCD.WriteAt(kills, 220, 160);
+
+    returnTomainmenu(); // Call function to display back button and wait for user input
+
+    do
+    {
+        while(!LCD.Touch(&x_position, &y_position))
+            {}
+        while(LCD.Touch(&x_trash, &y_trash))
+            {}
+        if (x_position >= 10 && x_position <= 60 && y_position >= 210 && y_position <= 230) // Check if touch coordinates are within back button bounds
+            {
+                buttonPressed = true; // Set buttonPressed to true to exit the loop and return to the main menu
+            }
+    } while(buttonPressed == false);
 }
