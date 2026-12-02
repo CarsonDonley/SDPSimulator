@@ -1,4 +1,4 @@
-#include <FEHLCD.h>
+/*#include <FEHLCD.h>
 #include <FEHKeyboard.h>
 #include <FEHUtility.h>
 #include <FEHImages.h>
@@ -333,4 +333,6 @@ void draw_game()
     LCD.WriteAt(level, 80, 25);
 
     LCD.Update();
-}
+}*/ 
+
+// Moved gameplay functions to main.cpp to avoid linker errors due to multiple definitions of the same functions in different translation units.
