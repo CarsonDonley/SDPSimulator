@@ -15,6 +15,7 @@ void initialize_level();
 void initialize_zombies();
 void process_key_input();
 void check_collisions();
+void check_level_complete();
 void update_objects();
 void update_timer();
 void draw_game();
@@ -27,7 +28,7 @@ void load_statistics();
 
 // Global Game Variables
 int kills; // Number of zombies killed
-int level=2; // Current game level
+int level; // Current game level
 int score; // Player's score
 int zombie_count; // initializes number of zombies in each level to assist with spawning zombies function
 int next_zombie; // assists as counter variable in spawning zombies function
@@ -160,9 +161,13 @@ class Zombie
                 y_zombie += speed; // Update zombie y-coordinate based on speed
             }
         }
-        int zombieposition()
+        float get_y()
         {
             return y_zombie; // Return zombie y-coordinate
+        }
+        float get_x()
+        {
+            return x_zombie; // Return zombie x-coordinate
         }
         bool is_alive()
         {
@@ -225,11 +230,16 @@ class Projectiles
         }
         void deactivate_projectile()
         {
-            if(y_projectile < 0) // Check if projectile has moved off the top of the screen
-            {
                 active = false; // Set projectile active status to false
                 y_projectile = 195; // Reset projectile y-coordinate for next spawn
-            }
+        }
+        float get_x()
+        {
+            return x_projectile; // return the x position of the projectile
+        }
+        float get_y()
+        {
+            return y_projectile; // return the y position of the projectile
         }
 };
 Projectiles projectiles[50]; // Array of projectile objects representing the projectiles in the game
@@ -322,7 +332,8 @@ void playgame()
         update_objects(); // Update the positions of all game objects
         draw_game(); // Redraw the game screen with updated positions
         check_collisions(); // Check for collisions between the player and zombies, and the projectiles and zombies
-
+        check_level_complete(); //call function to check if level is complete
+        
         time_since_last_shot = TimeNow() - time_of_last_shot; // Update the time since the last projectile was fired
 
         if (Keyboard.isPressed(KEY_ESCAPE)) // Check if the Escape key is pressed
@@ -597,6 +608,41 @@ void process_key_input()
     }
 }
 
+void check_level_complete()
+{
+    int dead_zombies = 0;
+    for (int i=0; i<zombie_count; i++) //checking if all zombies for the level are alive or not
+    {
+        if(!zombies[i].is_alive()) // Incrememnting dead zombies
+        {
+            dead_zombies ++;
+        }
+
+        if(dead_zombies == zombie_count && dead_zombies == next_zombie)
+        {
+            if (level<3) // making sure levels does not exceed 3 levels
+            {
+            level++; // incrementing levels
+
+            //Displaying screen to show that next level is coming
+            LCD.Clear();
+            LCD.SetBackgroundColor(BLACK);
+            LCD.WriteAt("Level", 100, 100);
+            LCD.WriteAt(level, 180, 100);
+            LCD.Update();
+            Sleep(1.0);
+
+            initialize_level(); //calling initialize level function
+            }
+
+            else
+            {
+                return;
+            }
+        }
+}
+}
+
 void update_objects()
 {
     for (int i = 0; i < 10; i++) // Loop through all zombies
@@ -612,8 +658,12 @@ void update_objects()
         if (projectiles[i].is_active()) // Check if the projectile is active
         {
             projectiles[i].move(); // Move the projectile up the screen
-            projectiles[i].deactivate_projectile(); // Deactivate the projectile if it moves off the top of the screen
-        }
+            
+            if (projectiles[i].get_y() <= 0)
+                {
+                    projectiles[i].deactivate_projectile(); // Deactivate the projectile if it moves off the top of the screen
+                }
+         }
     }
 }
 
@@ -623,11 +673,37 @@ void check_collisions()
     {
         if (zombies[i].is_alive()) // check if each zombie is alive
         {
-            if (zombies[i].zombieposition() == player.get_y())  
+            if (zombies[i].get_y() == player.get_y())  
             {
                 player.take_damage(zombie_damage); // Reduce player health by zombie damage
                 zombies[i].take_damage(100); // Kill the zombie upon collision with the player
             }
         }
     }
+        for (int i = 0; i<50; i++) // loop through all projectiles
+        {
+            if (projectiles[i].is_active()) //checks if projectile is active
+            {
+                for (int j = 0; j<10; j++)
+                {
+                    if(zombies[j].is_alive()) //checks if zombie is alive 
+                    {
+                        // Checks if projectile and zombie positions overlap in x and y
+                        if(projectiles[i].get_x() >= zombies[j].get_x()-12 && projectiles[i].get_x() <= zombies[j].get_x() + 12 
+                            && projectiles[i].get_y() >= zombies[j].get_y() -15 && projectiles[i].get_y() <= zombies[j].get_y()+15)
+                            {
+                                zombies[j].take_damage(player_damage); //Zombie takes damage set in player_damage variable
+                                projectiles[i].deactivate_projectile(); //Projectile deactivates when it hits a zombie
+
+                                if (!zombies[j].is_alive()) //Check if zombie is dead
+                                {
+                                    kills++;
+                                    score += 100;
+                                }
+                            }
+                   
+                    }
+                }
+            }
+         }
 }
