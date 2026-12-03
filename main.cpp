@@ -134,7 +134,7 @@ class Zombie
 {
     private:
         int x_zombie; // zombie x-coordinate
-        int y_zombie; // zombie y-coordinate
+        float y_zombie; // zombie y-coordinate
         int health; // zombie health
         float speed; // zombie movement speed
         bool alive; // zombie alive status
@@ -488,9 +488,23 @@ void death_screen()
 {
     LCD.Clear(); // Clear the screen
     LCD.SetFontColor(WHITE); // Set font color to white
-    LCD.SetFontScale(1.5); // Set font scale for the death message
-    LCD.WriteAt("You Died!", 100, 100); // Display the death message
-    LCD.Update(); // Update the screen to show the death message
+    LCD.SetFontScale(1.5);
+    LCD.WriteAt("You Died!", 79, 40);
+
+    LCD.SetFontScale(1.0);
+
+    char line[50];
+
+    sprintf(line, "Final Score: %d", score);
+    LCD.WriteAt(line, (320 - strlen(line) * 12) / 2, 90);
+
+    sprintf(line, "Zombies Killed: %d", kills);
+    LCD.WriteAt(line, (320 - strlen(line) * 12) / 2, 120);
+
+    sprintf(line, "Level Reached: %d", level);
+    LCD.WriteAt(line, (320 - strlen(line) * 12) / 2, 150);
+
+    LCD.Update();
 
     returnTomainmenu(); // Call function to display back button and wait for user input
 
@@ -672,7 +686,9 @@ void check_level_complete()
             dead_zombies ++;
         }
 
-        if(dead_zombies == zombie_count && dead_zombies == next_zombie)
+        if(dead_zombies == zombie_count &&
+        next_zombie == zombie_count &&
+        player.is_alive())
         {
             if (level<3) // making sure levels does not exceed 3 levels
             {
@@ -727,10 +743,10 @@ void check_collisions()
     {
         if (zombies[i].is_alive()) // check if each zombie is alive
         {
-            if (zombies[i].get_y() == player.get_y())  
+            if (zombies[i].get_y() >= player.get_y())  
             {
                 player.take_damage(zombie_damage); // Reduce player health by zombie damage
-                zombies[i].take_damage(100); // Kill the zombie upon collision with the player
+                    zombies[i].deactivate(); // Kill the zombie upon collision with the player
             }
         }
     }
