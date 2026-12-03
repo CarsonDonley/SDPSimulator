@@ -426,7 +426,6 @@ void instructions()
     LCD.SetFontScale(0.7);
     LCD.WriteAt("Lose health if zombies reach bottom.", 10, 155);
     LCD.SetFontScale(0.75);
-    LCD.WriteAt("Press ESC to exit.", 10, 180);
 
     LCD.Update(); // Update the screen to show the instructions
     returnTomainmenu(); // Call function to display back button and wait for user input
