@@ -553,8 +553,8 @@ void initialize_game()
         playerImage.Open("small_player.png"); // Load player image
         zombieImage.Open("small_zombie.png"); // Load zombie image
         lvl1backgroundImage.Open("lvl1background.png"); // Load background 1 image
-        lvl2backgroundImage.Open(); // Load background 2 image
-        lvl3backgroundImage.Open(); // Load background 3 image
+        lvl2backgroundImage.Open("lvl2background.png"); // Load background 2 image
+        lvl3backgroundImage.Open("lvl3background.png"); // Load background 3 image
         projectileImage.Open("projectile.png"); // Load projectile image
         victoryScreen.Open("victory_screen.png");
         images_loaded = true; // Set images_loaded to true to prevent reloading
