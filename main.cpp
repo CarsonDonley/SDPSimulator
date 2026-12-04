@@ -493,18 +493,20 @@ void death_screen()
 
     LCD.SetFontScale(1.0);
 
-    char line[50];
+    //Write final score to the screen
+    LCD.WriteAt("Final Score:", 60, 90);
+    LCD.WriteAt(score, 210, 90);
 
-    sprintf(line, "Final Score: %d", score);
-    LCD.WriteAt(line, (320 - strlen(line) * 12) / 2, 90);
+    //Write zombies killed to the screen
+    LCD.WriteAt("Zombies Killed:", 60, 120);
+    LCD.WriteAt(kills, 250, 120);
 
-    sprintf(line, "Zombies Killed: %d", kills);
-    LCD.WriteAt(line, (320 - strlen(line) * 12) / 2, 120);
+    //Write level reached to the screen
+    LCD.WriteAt("Level Reached:", 60, 150);
+    LCD.WriteAt(level, 250, 150);
+    
 
-    sprintf(line, "Level Reached: %d", level);
-    LCD.WriteAt(line, (320 - strlen(line) * 12) / 2, 150);
-
-    LCD.Update();
+    LCD.Update(); // Update screen
 
     returnTomainmenu(); // Call function to display back button and wait for user input
 
