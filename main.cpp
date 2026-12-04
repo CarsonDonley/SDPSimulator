@@ -53,6 +53,8 @@ FEHImage zombieImage;// Image for the zombie character
 FEHImage MenubackgroundImage; // Image for the game background
 FEHImage projectileImage; // Image for the projectile
 FEHImage lvl1backgroundImage; // Image for level 1 background
+FEHImage lvl2backgroundImage; // Image for level 2 background
+FEHImage lvl3backgroundImage; // Image for level 3 background
 FEHImage victoryScreen; // Image for victory screen background
 
 
@@ -550,7 +552,9 @@ void initialize_game()
     {
         playerImage.Open("small_player.png"); // Load player image
         zombieImage.Open("small_zombie.png"); // Load zombie image
-        lvl1backgroundImage.Open("lvl1background.png"); // Load background image
+        lvl1backgroundImage.Open("lvl1background.png"); // Load background 1 image
+        lvl2backgroundImage.Open(); // Load background 2 image
+        lvl3backgroundImage.Open(); // Load background 3 image
         projectileImage.Open("projectile.png"); // Load projectile image
         victoryScreen.Open("victory_screen.png");
         images_loaded = true; // Set images_loaded to true to prevent reloading
@@ -622,7 +626,20 @@ void draw_game()
 {
     LCD.Clear(); // clear the screen
 
-    lvl1backgroundImage.Draw(0, 0); // Draw the level 1 background image
+    switch (level) // Switch case statement to update level background screen
+    {
+        case 1:
+        lvl1backgroundImage.Draw(0, 0); // Draw the level 1 background image
+        break;
+
+        case 2:
+        lvl2backgroundImage.Draw(0,0); // Draw the level 2 background image
+        break;
+
+        case 3:
+        lvl3backgroundImage.Draw(0,0); // Draw the level 3 background image
+        break;
+    }
 
     player.draw(); //Call the draw function for the player
 
